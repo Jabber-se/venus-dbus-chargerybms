@@ -70,7 +70,7 @@ Chargery BMS (COM3)                       USB-TTL Adapter (CH340/CP2102)
 Connect to your GX device via SSH as `root` and run:
 
 ```bash
-wget -O /tmp/install.sh https://githubusercontent.com/Jabber-se/venus-dbus-chargerybms/main/install.sh && bash /tmp/install.sh
+wget -O /tmp/install.sh https://raw.githubusercontent.com/Jabber-se/venus-dbus-chargerybms/main/install.sh && bash /tmp/install.sh
 ```
 
 * **Fresh install:** Guides you through detecting the USB adapter, configuring `udev`, setting up the `daemontools` service, and adding an auto-restore hook to `/data/rc.local` (creating a backup at `/data/rc.local.bak`).
@@ -158,7 +158,7 @@ Chargery BMS (COM3)                       USB-TTL Adapter (CH340/CP2102)
 Подключитесь к GX-устройству по SSH под пользователем `root` и выполните:
 
 ```bash
-wget -O /tmp/install.sh https://githubusercontent.com/Jabber-se/venus-dbus-chargerybms/main/install.sh && bash /tmp/install.sh
+wget -O /tmp/install.sh https://raw.githubusercontent.com/Jabber-se/venus-dbus-chargerybms/main/install.sh && bash /tmp/install.sh
 ```
 
 * **Новая установка:** Скрипт определит USB-адаптер, создаст правило `udev`, настроит фоновую службу `daemontools` и добавит блок автовосстановления в `/data/rc.local` (предварительно сохранив резервную копию `/data/rc.local.bak`).
