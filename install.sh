@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-REPO_URL="REPO_URL="https://githubusercontent.com/Jabber-se/venus-dbus-chargerybms/main"
+REPO_URL="REPO_URL="https://raw.githubusercontent.com/Jabber-se/venus-dbus-chargerybms/main"
 INSTALL_DIR="/data/etc/dbus-chargery"
 SERVICE_DIR="$INSTALL_DIR/service"
 SERVICE_LINK="/service/dbus-chargery"
