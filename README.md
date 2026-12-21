@@ -28,13 +28,35 @@ Unlike legacy solutions, this driver **does not modify any system QML/GUI files*
 | :---: | :---: | :---: |
 | ![Main Screen](images/main.png) | ![Details Screen](images/details.png) | ![Parameters Screen](images/parameters.png) |
 
-### Hardware Preparation
+### Hardware Preparation & Wiring
 
-1. **USB-to-TTL Adapter:** Use an **FTDI-based** adapter (e.g., `FT232RL` or `FT231X`) with a unique serial number.
-2. **Signal Inversion (Mandatory):** Chargery BMS outputs UART data at **115200 baud (8N1)** with **inverted logic**. Before connecting to the GX device, configure the FTDI chip on a Windows PC using the official **FT_PROG** utility:
-   * Open *Hardware Specific -> Invert RS232 Signals*.
-   * Check **Invert RXD** (and **Invert TXD** if needed) and click **Program**.
-3. **Wiring:** Connect `GND` and `TX` from the Chargery BMS display/communication port to `GND` and `RX` on the FTDI adapter.
+Chargery BMS outputs UART telemetry at **115200 baud (8N1)** with **inverted logic** through the 4-pin **COM3 (Data)** port on the main unit (next to the display connector).
+
+#### Pinout (BMS COM3 -> USB-TTL Adapter)
+* **GND** -> **GND**
+* **TX** -> **RX**
+* **RX** -> *Do not connect*
+* **VCC (+5V)** -> **Do not connect!** *(Never connect VCC between the BMS and USB adapter to avoid ground loops).*
+
+#### Option 1: Software Inversion on Genuine FTDI Chips (Recommended)
+Genuine **FT232RL / FT231X** chips can invert UART signals directly in EEPROM (fake FTDI, CH340, and CP2102 chips do not support this):
+1. Connect the FTDI adapter to a Windows PC and launch the official **FT_PROG** utility.
+2. Click *Devices -> Scan and Parse*, then navigate to *USB EEPROM -> Hardware Specific -> Invert RS232 Signals*.
+3. Check **Invert RXD** and **Invert TXD**, then click *Devices -> Program*.
+4. Unplug and replug the adapter — the inversion is permanently stored in the chip.
+
+#### Option 2: Hardware Inverter for Any USB-TTL Adapter (CH340, CP2102, etc.)
+If you do not have a genuine FTDI adapter, invert the TTL signal using a single NPN transistor (`BC547`, `2N2222`, or `2N3904`) and two resistors:
+
+```text
+Chargery BMS (COM3)                       USB-TTL Adapter (CH340/CP2102)
+
+  TX  ──[ 1 kΩ ]──┬── Base (BC547)        +3.3V / +5V ──[ 4.7 kΩ ]──┬── RX
+                  │                                                 │
+                 GND ◄── Emitter ◄──────── Collector ───────────────┘
+                  │
+  GND ────────────┴──────────────────────────────────────────────────── GND
+```
 
 ### Installation, Update & Removal
 
@@ -48,7 +70,7 @@ Unlike legacy solutions, this driver **does not modify any system QML/GUI files*
 Connect to your GX device via SSH as `root` and run:
 
 ```bash
-wget -O /tmp/install.sh RAW_GITHUB/Jabber-se/venus-dbus-chargerybms/main/install.sh && bash /tmp/install.sh
+wget -O /tmp/install.sh https://githubusercontent.com/Jabber-se/venus-dbus-chargerybms/main/install.sh && bash /tmp/install.sh
 ```
 
 * **Fresh install:** Guides you through detecting the USB adapter, configuring `udev`, setting up the `daemontools` service, and adding an auto-restore hook to `/data/rc.local` (creating a backup at `/data/rc.local.bak`).
@@ -94,13 +116,35 @@ Note that `cells.py` is **not part of the core D-Bus driver**, but a standalone 
   * Автоматическая блокировка заряда/разряда при перезаряде, переразряде или низкой температуре.
 * **Полная интеграция в меню CCGX и VRM:** Поячеечные напряжения (`Cell 1..16`), ID мин/макс ячеек, дельта разбаланса, `TimeToGo`, аварии (включая `CellImbalance`) и статистика в разделе `History`.
 
-### Аппаратная подготовка
+### Аппаратная подготовка и схема подключения
 
-1. **USB-TTL адаптер:** Используйте переходник на базе чипа **FTDI** (например, `FT232RL` или `FT231X`) с уникальным серийным номером.
-2. **Инверсия сигнала (обязательно):** Chargery BMS передаёт данные по UART на скорости **115200 бод (8N1)** с **инвертированной логикой**. Перед подключением к GX-устройству настройте чип на ПК с Windows через официальную утилиту **FT_PROG**:
-   * Откройте *Hardware Specific -> Invert RS232 Signals*.
-   * Поставьте галочку **Invert RXD** (и **Invert TXD** при необходимости) и нажмите **Program**.
-3. **Подключение:** Соедините контакты `GND` и `TX` разъёма дисплея/связи Chargery BMS с `GND` и `RX` переходника FTDI.
+Chargery BMS передаёт телеметрию по UART на скорости **115200 бод (8N1)** с **инвертированной логикой** через 4-пиновый разъём **COM3 (Data)** на основном блоке BMS (рядом с разъёмом экрана).
+
+#### Распиновка разъёма (BMS COM3 -> USB-TTL адаптер)
+* **GND** -> **GND**
+* **TX** -> **RX**
+* **RX** -> *Не подключать*
+* **VCC (+5V)** -> **Не подключать!** *(Никогда не соединяйте пин питания между BMS и USB-адаптером во избежание уравнивающих токов по земле).*
+
+#### Вариант 1: Программная инверсия в чипе FTDI (рекомендуемый)
+Оригинальные чипы **FT232RL / FT231X** позволяют включить инверсию сигналов прямо в EEPROM (поддельные FTDI, а также CH340 и CP2102 эту функцию не поддерживают):
+1. Подключите адаптер FTDI к ПК с Windows и запустите официальную утилиту **FT_PROG**.
+2. Нажмите *Devices -> Scan and Parse* и откройте ветку *USB EEPROM -> Hardware Specific -> Invert RS232 Signals*.
+3. Установите галочки **Invert RXD** и **Invert TXD**, затем нажмите *Devices -> Program*.
+4. Переподключите адаптер — инверсия сохраняется в памяти чипа навсегда.
+
+#### Вариант 2: Аппаратный инвертор для любых адаптеров (CH340, CP2102 и др.)
+Если под рукой нет оригинального FTDI, логику TTL легко инвертировать на одном любом маломощном NPN-транзисторе (`BC547`, `2N2222`, `2N3904`) и двух резисторах:
+
+```text
+Chargery BMS (COM3)                       USB-TTL Adapter (CH340/CP2102)
+
+  TX  ──[ 1 kΩ ]──┬── Base (BC547)        +3.3V / +5V ──[ 4.7 kΩ ]──┬── RX
+                  │                                                 │
+                 GND ◄── Emitter ◄──────── Collector ───────────────┘
+                  │
+  GND ────────────┴──────────────────────────────────────────────────── GND
+```
 
 ### Установка, обновление и удаление
 
@@ -114,7 +158,7 @@ Note that `cells.py` is **not part of the core D-Bus driver**, but a standalone 
 Подключитесь к GX-устройству по SSH под пользователем `root` и выполните:
 
 ```bash
-wget -O /tmp/install.sh RAW_GITHUB/Jabber-se/venus-dbus-chargerybms/main/install.sh && bash /tmp/install.sh
+wget -O /tmp/install.sh https://githubusercontent.com/Jabber-se/venus-dbus-chargerybms/main/install.sh && bash /tmp/install.sh
 ```
 
 * **Новая установка:** Скрипт определит USB-адаптер, создаст правило `udev`, настроит фоновую службу `daemontools` и добавит блок автовосстановления в `/data/rc.local` (предварительно сохранив резервную копию `/data/rc.local.bak`).
