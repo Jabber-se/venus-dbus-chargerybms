@@ -24,7 +24,7 @@ Unlike legacy solutions, this driver **does not modify any system QML/GUI files*
 
 > *Upload your CCGX / VRM screenshots into an `images/` folder in this repository to display them below.*
 
-| Main & Device List | Battery Details (Cells) | DVCC Parameters |
+| Main | Battery Details (Cells) | DVCC Parameters |
 | :---: | :---: | :---: |
 | ![Main Screen](images/main.png) | ![Details Screen](images/details.png) | ![Parameters Screen](images/parameters.png) |
 
