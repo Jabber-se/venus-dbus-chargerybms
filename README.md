@@ -57,6 +57,7 @@ Chargery BMS (COM3)                       USB-TTL Adapter (CH340/CP2102)
                   │
   GND ────────────┴──────────────────────────────────────────────────── GND
 ```
+![TTL Inverter Schematic](images/inverter.svg)
 
 ### Installation, Update & Removal
 
